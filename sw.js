@@ -1,6 +1,6 @@
 // Service worker : permet d'installer l'appli et de l'ouvrir sans réseau.
 // Les données, elles, sont mises en cache par Firestore.
-const CACHE = 'backyard-v1';
+const CACHE = 'backyard-v2';
 const SHELL = ['./', './index.html', './firebase-config.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const CDN = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
@@ -19,9 +19,10 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
   if (url.origin === self.location.origin) {
-    // Fichiers de l'appli : réseau d'abord (pour avoir la dernière version), cache si hors ligne.
+    // Fichiers de l'appli : réseau d'abord, en revérifiant toujours auprès de GitHub
+    // (sinon le navigateur peut garder une ancienne version jusqu'à 10 minutes), cache si hors ligne.
     e.respondWith(
-      fetch(e.request).then(res => {
+      fetch(e.request, { cache: 'no-cache' }).then(res => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(e.request, copy));
         return res;
