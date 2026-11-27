@@ -1,0 +1,36 @@
+rules_version = '2';
+// Règles de sécurité de la base Firestore du Backyard des copains.
+// À coller dans la console Firebase : Firestore Database > Règles (voir LISEZ-MOI.md, étape 3).
+// Remplace ton.adresse@gmail.com par ton adresse Google, en minuscules (la même que dans firebase-config.js).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+    function myEmail() {
+      return request.auth.token.email.lower();
+    }
+    function isOwner() {
+      return signedIn() && myEmail() == 'ton.adresse@gmail.com';
+    }
+    function isMember() {
+      return signedIn() && (isOwner() || exists(/databases/$(database)/documents/members/$(myEmail())));
+    }
+    function isAdmin() {
+      return isOwner() || (isMember() && get(/databases/$(database)/documents/members/$(myEmail())).data.admin == true);
+    }
+
+    // Liste des organisateurs : tout le monde la voit, seuls les administrateurs la modifient.
+    match /members/{email} {
+      allow read: if isMember();
+      allow write: if isAdmin();
+    }
+
+    // Données de l'appli : lecture et écriture réservées aux organisateurs.
+    match /tasks/{id} { allow read, write: if isMember(); }
+    match /dossiers/{id} { allow read, write: if isMember(); }
+    match /resources/{id} { allow read, write: if isMember(); }
+    match /config/{id} { allow read, write: if isMember(); }
+  }
+}
