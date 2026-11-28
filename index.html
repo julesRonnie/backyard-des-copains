@@ -133,6 +133,18 @@ td.n{text-align:right;white-space:nowrap}
 .ev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;margin-bottom:22px}
 .who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
 .pend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.tcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 14px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tcard.pend{border-style:dashed;opacity:.85}
+.av{width:112px;height:112px;border-radius:50%;object-fit:cover;background:var(--soft);display:grid;place-items:center;font:700 40px/1 "Barlow Condensed",sans-serif;color:var(--or);box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--line);margin-bottom:10px;flex:none}
+.tcard h3{font-size:24px}
+.nick{color:var(--or);font-weight:600;font-size:16px}
+.dom{display:inline-block;margin-top:6px;font-size:14px;background:var(--soft);border-radius:99px;padding:3px 12px}
+.tcard .tl{font-size:14px;margin-top:4px}.tcard .tl a{color:var(--ok);font-weight:600;text-decoration:none}
+.tcard .btn{margin-top:10px;min-height:40px}
+.phed{grid-column:1/-1;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.phed .av{width:96px;height:96px;font-size:34px;margin:0}
+.phed .btns{display:flex;gap:8px;flex-wrap:wrap}
 .ov{position:fixed;inset:0;background:rgb(0 0 0/.5);display:none;place-items:center;padding:16px;z-index:50}
 .ov.on{display:grid}
 .sheet{background:var(--panel);border-radius:14px;width:min(640px,100%);max-height:92vh;overflow:auto;padding:22px}
@@ -171,6 +183,7 @@ td.n{text-align:right;white-space:nowrap}
 @media(max-width:820px){.cols,.g2{grid-template-columns:minmax(0,1fr)}.hero .wrap{grid-template-columns:minmax(0,1fr) auto}.ring{display:none}}
 @media(max-width:600px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.bib{width:150px;transform:rotate(-2deg)}.bib .n{font-size:54px}.fg,.ev{grid-template-columns:minmax(0,1fr)}.in.q{max-width:none}.up li{grid-template-columns:70px minmax(0,1fr) auto}
 table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute)}.stack td:empty{display:none}}
+@media(max-width:600px){.tgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tcard{padding:14px 8px 12px}.tcard .av{width:76px;height:76px;font-size:28px;margin-bottom:8px}.tcard h3{font-size:19px}.dom{font-size:13px;padding:2px 8px}}
 @media(prefers-reduced-motion:reduce){.arc{transition:none}}
 </style>
 </head><body class="ro">
@@ -214,7 +227,8 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <a href="#taches" data-v="taches">Tâches<span class="c" id="ct"></span></a>
   <a href="#dossiers" data-v="dossiers">Dossiers<span class="c" id="cd"></span></a>
   <a href="#ressources" data-v="ressources">Ressources<span class="c" id="cr"></span></a>
-  <a href="#equipe" data-v="equipe">Équipe</a>
+  <a href="#equipe" data-v="equipe">L’équipe<span class="c" id="cm"></span></a>
+  <a href="#reglages" data-v="reglages">Réglages</a>
 </nav>
 <main class="band"><div class="wrap">
 
@@ -260,7 +274,13 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 </section>
 
 <section class="view" id="v-equipe">
-  <div class="bar"><h2>Équipe et événement</h2></div>
+  <div class="bar"><h2>L’équipe</h2><button class="btn adm" type="button" data-act="new-mem">+ Ajouter un membre</button></div>
+  <p class="note">Touche « Modifier ma fiche » pour ajouter ta photo, ton surnom et ton domaine d’activité.</p>
+  <div class="tgrid" id="tgrid"></div>
+</section>
+
+<section class="view" id="v-reglages">
+  <div class="bar"><h2>Réglages</h2></div>
   <div class="box">
     <div class="who"><span id="me"></span><button class="btn ghost" type="button" data-act="logout">Se déconnecter</button></div>
     <h3>L’événement</h3>
@@ -270,15 +290,16 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
       <label class="f">Coureurs max<input class="in" id="e-cap" type="number" min="1"></label>
       <button class="btn w" type="submit">Enregistrer</button>
     </form>
-    <div class="bar" style="margin:0 0 8px"><h3 style="margin:0;margin-right:auto">Organisateurs</h3><button class="btn adm" type="button" data-act="new-mem">+ Ajouter une personne</button></div>
-    <p class="note">Seules les personnes de cette liste peuvent ouvrir l’appli, avec l’adresse e-mail indiquée.<span class="adm"> Les administrateurs peuvent ajouter ou retirer des personnes.</span></p>
-    <table class="stack"><thead><tr><th>Prénom</th><th>Rôle</th><th>Téléphone</th><th>E-mail</th><th class="n">Tâches ouvertes</th><th></th></tr></thead><tbody id="mem"></tbody></table>
+    <div class="bar" style="margin:0 0 8px"><h3 style="margin:0;margin-right:auto">Organisateurs</h3><button class="btn adm" type="button" data-act="new-mem">+ Ajouter un membre</button></div>
+    <p class="note">Seules les personnes qui ont une adresse e-mail dans cette liste peuvent ouvrir l’appli, avec cette adresse.<span class="adm"> Les administrateurs peuvent ajouter ou retirer des personnes.</span></p>
+    <table class="stack"><thead><tr><th>Membre</th><th>Domaine</th><th>Téléphone</th><th>E-mail (accès)</th><th class="n">Tâches ouvertes</th><th></th></tr></thead><tbody id="mem"></tbody></table>
     <div id="pending"></div>
   </div>
 </section>
 
 </div></main>
 <datalist id="names"></datalist>
+<datalist id="doms"><option value="Coordination"><option value="Parcours et balisage"><option value="Sécurité et secours"><option value="Inscriptions et bénévoles"><option value="Ravitaillement et logistique"><option value="Partenaires et sponsors"><option value="Communication"><option value="Trésorerie et comptabilité"></datalist>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="mt"><form class="sheet" id="mform" novalidate><h2 id="mt"></h2><div class="fg" id="mbody"></div><div class="acts" id="macts"></div></form></div>
 <div id="toast" role="status"></div>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -416,21 +437,36 @@ function renderRes(){
   const L=S.res.filter(r=>(!RF.d||r.dossier===RF.d)&&(!RF.k||r.kind===RF.k)&&(!RF.q||(String(r.title||'')+' '+String(r.desc||'')).toLowerCase().includes(RF.q))).sort((a,b)=>String(a.title||'').localeCompare(String(b.title||''),'fr'));
   $('#rgrid').innerHTML=L.length?L.map(r=>resCard(r,m)).join(''):`<p class="empty">Aucune ressource ne correspond.</p>`;
 }
+const PHOTO_OK=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const fullName=x=>[x.nom,x.nomFamille].filter(Boolean).map(String).join(' ')||'—';
+const avatar=(x,cls='av')=>PHOTO_OK.test(String(x.photo||''))?`<img class="${cls}" src="${esc(x.photo)}" alt="Photo de ${esc(x.nom||'')}">`:`<div class="${cls}" aria-hidden="true">${esc(((String(x.nom||'?')[0]||'')+(String(x.nomFamille||'')[0]||'')).toUpperCase())}</div>`;
+const canEditMem=x=>!!S.me&&(S.me.admin||x.id===S.me.email);
+const hasAccess=x=>String(x.id||'').includes('@');
+const telLink=t=>t?`<a href="tel:${esc(String(t).replace(/[^\d+]/g,''))}">${esc(t)}</a>`:'';
+function pendList(){const known=new Set(S.mem.map(x=>String(x.nom||'').toLowerCase()));return (Array.isArray(S.cfg?.membres)?S.cfg.membres:[]).filter(p=>p&&p.nom&&!known.has(String(p.nom).toLowerCase()))}
+function renderGallery(){
+  const mem=[...S.mem].sort((a,b)=>String(a.nom||a.id).localeCompare(String(b.nom||b.id),'fr'));
+  const pend=pendList();
+  $('#cm').textContent=mem.length||'';
+  $('#tgrid').innerHTML=(mem.map(x=>`<article class="tcard">${avatar(x)}<h3>${esc(fullName(x))}</h3>${x.surnom?`<span class="nick">« ${esc(x.surnom)} »</span>`:''}${x.role?`<span class="dom">${esc(x.role)}</span>`:''}${x.tel?`<span class="tl">${telLink(x.tel)}</span>`:''}${canEditMem(x)?`<button type="button" class="btn ghost" data-act="edit-mem" data-id="${esc(x.id)}">${x.id===S.me?.email?'Modifier ma fiche':'Modifier'}</button>`:''}</article>`).join('')
+    +(S.me?.admin?pend.map((p,i)=>`<article class="tcard pend">${avatar(p)}<h3>${esc(p.nom)}</h3>${p.role?`<span class="dom">${esc(p.role)}</span>`:''}<button type="button" class="btn ghost" data-act="invite" data-i="${i}">Créer sa fiche</button></article>`).join(''):''))
+    ||'<p class="empty">Aucun membre pour l’instant.</p>';
+}
 function renderTeam(){
+  renderGallery();
   const me=S.me;$('#me').textContent=me?`Connecté : ${me.email}${me.admin?' (administrateur)':''}`:'';
   const c=S.cfg||{},ev=$('#evf');
   if(!ev.contains(document.activeElement)){$('#e-date').value=pd(c.date)||'2027-04-24';$('#e-lieu').value=String(c.lieu||'Saint-Maxire');$('#e-cap').value=Number(c.capacite)||''}
   const mem=[...S.mem].sort((a,b)=>String(a.nom||a.id).localeCompare(String(b.nom||b.id),'fr'));
   $('#mem').innerHTML=mem.length?mem.map(x=>{const open=x.nom?S.tasks.filter(t=>t.status!=='fait'&&String(t.owner||'').split(/\s*\/\s*/).includes(x.nom)).length:'';
-    return `<tr><td><b>${esc(x.nom||'—')}</b>${x.admin?' <span class="hi">admin</span>':''}</td><td>${esc(x.role||'')}</td><td>${x.tel?`<a href="tel:${esc(String(x.tel).replace(/[^\d+]/g,''))}">${esc(x.tel)}</a>`:''}</td><td style="overflow-wrap:anywhere">${esc(x.id)}</td><td class="n">${open}</td><td class="n">${me?.admin?`<button type="button" class="btn ghost" data-act="edit-mem" data-id="${esc(x.id)}">Modifier</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="6" class="empty">Personne pour l’instant.</td></tr>`;
-  const known=new Set(mem.map(x=>String(x.nom||'').toLowerCase()));
-  const pend=(Array.isArray(c.membres)?c.membres:[]).filter(p=>p&&p.nom&&!known.has(String(p.nom).toLowerCase()));
+    return `<tr><td><b>${esc(fullName(x))}</b>${x.surnom?` « ${esc(x.surnom)} »`:''}${x.admin?' <span class="hi">admin</span>':''}</td><td>${esc(x.role||'')}</td><td>${telLink(x.tel)}</td><td style="overflow-wrap:anywhere">${hasAccess(x)?esc(x.id):'<span class="note">pas d’accès</span>'}</td><td class="n">${open}</td><td class="n">${canEditMem(x)?`<button type="button" class="btn ghost" data-act="edit-mem" data-id="${esc(x.id)}">Modifier</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="6" class="empty">Personne pour l’instant.</td></tr>`;
+  const pend=pendList();
   $('#pending').innerHTML=pend.length&&me?.admin?`<p class="note" style="margin:16px 0 0">Personnes de l’équipe sans accès (il manque leur adresse e-mail) :</p><div class="pend">${pend.map((p,i)=>`<button type="button" class="btn ghost" data-act="invite" data-i="${i}">+ ${esc(p.nom)}</button>`).join('')}</div>`:'';
   $('#pending').dataset.list=JSON.stringify(pend);
 }
 function render(){renderHead();renderBord();renderTasks();renderDossiers();renderRes();renderTeam()}
 function showView(){
-  const h=location.hash.slice(1);view=['bord','taches','dossiers','ressources','equipe'].includes(h)?h:'bord';
+  const h=location.hash.slice(1);view=['bord','taches','dossiers','ressources','equipe','reglages'].includes(h)?h:'bord';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+view));
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
 }
@@ -479,12 +515,30 @@ function openRes(id){
 }
 function openMem(id,preset={}){
   const x=id?S.mem.find(m=>m.id===id):preset;if(!x)return;
-  openModal(id?'Modifier la personne':'Ajouter une personne',
-    fld('Adresse e-mail (celle utilisée pour se connecter)',`<input name="email" type="email" required maxlength="120" value="${esc(id||'')}" ${id?'readonly':''}>`,'wide')+
+  const admin=!!S.me?.admin,self=id&&id===S.me?.email;
+  openModal(id?(self?'Ma fiche':'Modifier la fiche'):'Nouveau membre',
+    `<div class="phed"><span id="m-av">${avatar(x)}</span><div><div class="btns"><label class="btn ghost">Choisir une photo<input type="file" id="m-photo" accept="image/*" hidden></label><button type="button" class="btn ghost" data-act="photo-del"${x.photo?'':' hidden'} id="m-phdel">Retirer</button></div><p class="note" style="margin:6px 0 0">Une photo carrée sera recadrée au centre.</p></div></div>`+
     fld('Prénom',`<input name="nom" required maxlength="60" value="${esc(x.nom)}">`)+
-    fld('Rôle',`<input name="role" maxlength="80" value="${esc(x.role)}">`)+
+    fld('Nom',`<input name="nomFamille" maxlength="60" value="${esc(x.nomFamille)}">`)+
+    fld('Surnom',`<input name="surnom" maxlength="40" value="${esc(x.surnom)}">`)+
+    fld('Domaine d’activité dans l’association',`<input name="role" list="doms" maxlength="80" value="${esc(x.role)}" placeholder="Choisis ou écris">`)+
     fld('Téléphone',`<input name="tel" type="tel" maxlength="30" value="${esc(x.tel)}">`)+
-    `<label class="f ck wide"><input type="checkbox" name="admin" ${x.admin?'checked':''}>Administrateur (peut ajouter ou retirer des personnes)</label>`,{type:'mem',id},!!id&&id!==S.me?.email);
+    (admin||id?fld(id?'Adresse e-mail de connexion':'Adresse e-mail de connexion (laisser vide si la personne n’utilise pas l’appli)',`<input name="email" type="email" maxlength="120" value="${esc(id&&hasAccess(x)?id:'')}" ${id&&(hasAccess(x)||!admin)?'readonly':''}>`,'wide'):'')+
+    (admin?`<label class="f ck wide"><input type="checkbox" name="admin" ${x.admin?'checked':''}>Administrateur (peut ajouter ou retirer des membres)</label>`:''),
+    {type:'mem',id,photo:x.photo||'',photoChanged:false},admin&&!!id&&!self);
+  $('#m-photo').addEventListener('change',async e=>{
+    const f=e.target.files[0];if(!f||!M)return;
+    try{M.photo=await resizePhoto(f);M.photoChanged=true;$('#m-av').innerHTML=avatar({...x,photo:M.photo});$('#m-phdel').hidden=false}
+    catch(err){toast('Cette image ne peut pas être lue. Essaie une photo au format JPEG ou PNG.')}
+  });
+}
+function resizePhoto(file){
+  return new Promise((resolve,reject)=>{
+    const url=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{const N=320,c=document.createElement('canvas');c.width=c.height=N;const sz=Math.min(img.naturalWidth,img.naturalHeight),sx=(img.naturalWidth-sz)/2,sy=(img.naturalHeight-sz)/2;
+      const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,N,N);g.drawImage(img,sx,sy,sz,sz,0,0,N,N);URL.revokeObjectURL(url);resolve(c.toDataURL('image/jpeg',0.82))};
+    img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('image'))};img.src=url;
+  });
 }
 function openInstall(){
   openModal('Installer l’appli',
@@ -512,10 +566,28 @@ function save(fd){
     const data={kind:o.kind,title:o.title,dossier:o.dossier||'',url:lk?url:'',tel:o.kind==='contact'?o.tel||'':'',email:o.kind==='contact'?o.email||'':'',desc:o.desc||'',updatedAt:now};
     w(()=>M.id?updateDoc(R('resources/'+M.id),data):setDoc(R('resources/'+newId('resources')),{...data,createdAt:now,createdBy:by}));toast('Ressource enregistrée');closeModal();
   }else if(M.type==='mem'){
-    const em=String(o.email||'').toLowerCase();
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Adresse e-mail invalide.');return}
     if(!o.nom){toast('Indique un prénom.');return}
-    w(()=>setDoc(R('members/'+em),{nom:o.nom,role:o.role||'',tel:o.tel||'',admin:!!o.admin,updatedAt:now}));toast('Personne enregistrée');closeModal();
+    const data={nom:o.nom,nomFamille:o.nomFamille||'',surnom:o.surnom||'',role:o.role||'',tel:o.tel||'',updatedAt:now};
+    if(M.photoChanged)data.photo=M.photo||'';
+    const newEm=String(o.email||'').toLowerCase();
+    if(M.id&&!hasAccess({id:M.id})&&newEm&&S.me?.admin){
+      // Membre créé sans accès : on lui donne une adresse, sa fiche passe sous cette adresse.
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(newEm)){toast('Adresse e-mail invalide.');return}
+      if(S.mem.some(m=>m.id===newEm)){toast('Cette adresse a déjà une fiche.');return}
+      const old=S.mem.find(m=>m.id===M.id)||{},oldId=M.id;
+      const full={...old,...data,photo:M.photoChanged?(M.photo||''):(old.photo||''),admin:!!o.admin};delete full.id;
+      w(async()=>{const b=writeBatch(fs);b.set(R('members/'+newEm),full);b.delete(R('members/'+oldId));await b.commit()});
+    }else if(M.id){
+      if(S.me?.admin)data.admin=!!o.admin&&hasAccess({id:M.id});
+      w(()=>setDoc(R('members/'+M.id),data,{merge:true}));
+    }else{
+      const em=String(o.email||'').toLowerCase();
+      if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){toast('Adresse e-mail invalide.');return}
+      if(em&&S.mem.some(m=>m.id===em)){toast('Cette adresse a déjà une fiche.');return}
+      const docId=em||('sans-acces-'+newId('members'));
+      w(()=>setDoc(R('members/'+docId),{...data,photo:M.photo||'',admin:!!o.admin&&!!em,createdAt:now}));
+    }
+    toast('Fiche enregistrée');closeModal();
   }
 }
 function del(btn){
@@ -557,6 +629,7 @@ document.addEventListener('click',e=>{
   else if(a==='edit-mem')openMem(id);
   else if(a==='invite'){const l=JSON.parse($('#pending').dataset.list||'[]');const p=l[Number(b.dataset.i)];if(p)openMem(null,{nom:p.nom,role:p.role,tel:p.tel})}
   else if(a==='close')closeModal();
+  else if(a==='photo-del'){if(M){M.photo='';M.photoChanged=true;const x=S.mem.find(m=>m.id===M.id)||{};$('#m-av').innerHTML=avatar({...x,nom:$('#mbody [name=nom]').value,photo:''});b.hidden=true}}
   else if(a==='del')del(b);
   else if(a==='kind'){RF.k=b.dataset.k;renderRes()}
   else if(a==='done'){b.disabled=true;w(()=>updateDoc(R('tasks/'+id),{status:'fait',updatedAt:Date.now(),updatedBy:S.me?.email||''}));toast('Bien joué, une boucle de plus !')}
@@ -630,6 +703,7 @@ if(!configured){
   onAuthStateChanged(auth,async u=>{
     stopSubs();S.me=null;S.loaded=false;document.body.classList.add('ro');document.body.classList.remove('admin');
     if(!u){gate('out');return}
+    if(!u.email){gate('info',`<p>Firebase n’a pas transmis l’adresse e-mail de ce compte.</p><p style="font-size:15px">L’administrateur doit régler Firebase : Authentication, onglet Paramètres, « Association de comptes utilisateur », choisir « Associer les comptes qui utilisent la même adresse e-mail ». Ensuite, supprimer ce compte dans l’onglet Utilisateurs et se reconnecter.</p><button class="btn ghost" type="button" data-act="g-logout">Changer de compte</button>`);return}
     if(!u.emailVerified){gate('info',`<p>Un e-mail de confirmation a été envoyé à <b>${esc(u.email)}</b>. Clique sur le lien qu’il contient, puis reviens ici.</p><div class="row" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" onclick="location.reload()">J’ai confirmé</button><button class="btn ghost" type="button" data-act="g-resend">Renvoyer l’e-mail</button></div><button class="link" type="button" data-act="g-logout" style="background:none;border:0;color:#cfe0d4;text-decoration:underline;margin-top:10px">Changer de compte</button>`);return}
     const em=String(u.email||'').toLowerCase(),owner=em===String(ADMIN_EMAIL).toLowerCase();
     let m=null;
