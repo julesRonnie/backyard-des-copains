@@ -133,6 +133,24 @@ td.n{text-align:right;white-space:nowrap}
 .ev{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;margin-bottom:22px}
 .who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
 .pend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
+.kpis{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.kpi .big{font:700 52px/1 "Barlow Condensed",sans-serif}
+.kpi .big small{font-size:24px;color:var(--mute);font-weight:600}
+.kpi .lbl{font-size:14px;color:var(--mute);margin-top:4px}
+.gauge{height:14px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:12px}
+.gauge i{display:block;height:100%;background:var(--or);border-radius:99px;transition:width .6s}
+.formst{display:inline-flex;align-items:center;gap:8px;font-weight:600}.formst i{width:10px;height:10px;border-radius:50%;background:var(--ok)}.formst.off i{background:var(--late)}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.hb{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:2px 10px;align-items:center;margin:8px 0;font-size:15px}
+.hb .tr{grid-column:1;height:8px;background:var(--soft);border-radius:99px;overflow:hidden}.hb .tr i{display:block;height:100%;background:var(--c,var(--ok));border-radius:99px}
+.hb b{grid-row:1/3;grid-column:2;text-align:right;font:700 20px "Barlow Condensed",sans-serif}
+.regl{list-style:none;margin:0;padding:0;font-size:15px}.regl li{padding:6px 0;border-top:1px solid var(--line)}.regl li:first-child{border-top:0}.regl span{color:var(--mute)}
+.ins td a{color:var(--ok);font-weight:600;text-decoration:none;white-space:nowrap}
+.ins .num{color:var(--mute);font-variant-numeric:tabular-nums}
+.syncl{font-size:14px;color:var(--mute);margin:0 0 14px}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kpis .kpi:first-child{grid-column:1/-1}}
+@media(max-width:600px){.g4{grid-template-columns:minmax(0,1fr)}.kpi .big{font-size:42px}}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
 .tcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 14px 16px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
 .tcard.pend{border-style:dashed;opacity:.85}
@@ -227,6 +245,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   <a href="#taches" data-v="taches">Tâches<span class="c" id="ct"></span></a>
   <a href="#dossiers" data-v="dossiers">Dossiers<span class="c" id="cd"></span></a>
   <a href="#ressources" data-v="ressources">Ressources<span class="c" id="cr"></span></a>
+  <a href="#inscriptions" data-v="inscriptions">Inscriptions<span class="c" id="ci"></span></a>
   <a href="#equipe" data-v="equipe">L’équipe<span class="c" id="cm"></span></a>
   <a href="#reglages" data-v="reglages">Réglages</a>
 </nav>
@@ -271,6 +290,12 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
   </div>
   <div class="chips" id="rk" style="margin-bottom:16px"></div>
   <div class="rgrid" id="rgrid"></div>
+</section>
+
+<section class="view" id="v-inscriptions">
+  <div class="bar"><h2>Inscriptions</h2><input class="in q" id="iq" type="search" placeholder="Rechercher un coureur" aria-label="Rechercher un coureur"><button class="btn ghost" type="button" data-act="copy-mails">Copier les e-mails</button></div>
+  <p class="syncl" id="isync"></p>
+  <div id="ibody"></div>
 </section>
 
 <section class="view" id="v-equipe">
@@ -326,7 +351,8 @@ const dd=s=>new Date(s+'T12:00:00');
 const fmt=s=>s?dd(s).toLocaleDateString('fr-FR',s.slice(0,4)===TODAY.slice(0,4)?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'2-digit'}):'';
 const days=s=>Math.round((dd(s)-dd(TODAY))/864e5);
 const relance=s=>{const d=dd(s);d.setDate(d.getDate()-7);return loc(d)};
-const S={tasks:[],dos:[],res:[],cfg:null,mem:[],me:null,loaded:false};
+const S={tasks:[],dos:[],res:[],cfg:null,mem:[],ins:null,me:null,loaded:false};
+const IF={q:''};
 const F={d:'',w:'',q:''},RF={d:'',k:'',q:''};
 let M=null,view='bord',subs=[];
 
@@ -395,7 +421,7 @@ function renderBord(){
     `<a class="alert ${late?'r':''}" href="#taches" data-jump="late"><b>${late}</b>tâche${late>1?'s':''} en retard</a>`,
     `<a class="alert ${rel?'y':''}" href="#taches" data-jump="relance"><b>${rel}</b>à relancer (échéance sous 7 jours)</a>`,
     `<a class="alert" href="#taches" data-jump="none"><b>${none}</b>sans responsable</a>`,
-    `<a class="alert ${bl?'r':''}" href="#dossiers"><b>${bl}</b>dossier${bl>1?'s':''} bloqué${bl>1?'s':''}</a>`].join('');
+    `<a class="alert ${bl?'r':''}" href="#dossiers"><b>${bl}</b>dossier${bl>1?'s':''} bloqué${bl>1?'s':''}</a>`,...(S.ins&&Array.isArray(S.ins.coureurs)?[`<a class="alert" href="#inscriptions"><b>${(insData()?.list.length)||0}</b>coureurs inscrits sur ${Number(S.cfg?.capacite)||50}</a>`]:[])].join('');
   const up=open.filter(t=>pd(t.due)).sort(byDue).slice(0,8);
   $('#upcoming').innerHTML=up.length?up.map(t=>upRow(t,m)).join(''):`<li class="empty" style="display:block">Aucune tâche datée en attente.</li>`;
   $('#dprog').innerHTML=S.dos.length?S.dos.map(d=>progRow(d,T)).join(''):`<p class="empty">Pas encore de dossier.</p>`;
@@ -464,9 +490,54 @@ function renderTeam(){
   $('#pending').innerHTML=pend.length&&me?.admin?`<p class="note" style="margin:16px 0 0">Personnes de l’équipe sans accès (il manque leur adresse e-mail) :</p><div class="pend">${pend.map((p,i)=>`<button type="button" class="btn ghost" data-act="invite" data-i="${i}">+ ${esc(p.nom)}</button>`).join('')}</div>`:'';
   $('#pending').dataset.list=JSON.stringify(pend);
 }
-function render(){renderHead();renderBord();renderTasks();renderDossiers();renderRes();renderTeam()}
+/* ---------- Inscriptions (alimentées par le Google Sheets) ---------- */
+const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,"'");
+function insData(){
+  const d=S.ins;if(!d||!Array.isArray(d.cols))return null;
+  const cols=d.cols.map(norm);
+  const find=(...tests)=>cols.findIndex(c=>tests.every(t=>t.startsWith('!')?!c.includes(t.slice(1)):c.includes(t)));
+  const ix={date:0,nom:find('nom','!urgence'),tel:find('telephone','!urgence'),mail:find('mail','!urgence'),un:find('urgence','nom'),ut:find('urgence','telephone'),obj:find('objectif'),reg:find('regime'),taille:find('taille'),frais:find('frais')};
+  const g=(r,i)=>i>=0?String(r['c'+i]??'').trim():'';
+  const list=(Array.isArray(d.coureurs)?d.coureurs:[]).map(r=>{const raw=g(r,0);let dt=new Date(raw);if(isNaN(dt)){const m=raw.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\s*(\d{1,2})?:?(\d{2})?/);dt=m?new Date(+m[3],+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0)):null}
+    return {dt,nom:g(r,ix.nom),tel:g(r,ix.tel),mail:g(r,ix.mail),un:g(r,ix.un),ut:g(r,ix.ut),obj:g(r,ix.obj),reg:g(r,ix.reg),taille:g(r,ix.taille).toUpperCase(),frais:g(r,ix.frais)}}).filter(x=>x.nom);
+  list.sort((a,b)=>(a.dt?.getTime()||0)-(b.dt?.getTime()||0));list.forEach((x,i)=>x.n=i+1);
+  const suivi=Object.fromEntries((Array.isArray(d.suivi)?d.suivi:[]).map(e=>[norm(e.k),String(e.v||'')]));
+  return {list,suivi,maj:d.maj};
+}
+const countBy=(arr,key,order)=>{const m=new Map();arr.forEach(x=>{const v=key(x)||'Non précisé';m.set(v,(m.get(v)||0)+1)});let e=[...m.entries()];e.sort(order?((a,b)=>{const ia=order.indexOf(a[0]),ib=order.indexOf(b[0]);return (ia<0?99:ia)-(ib<0?99:ib)}):((a,b)=>b[1]-a[1]));return e};
+const hbars=(entries,total,c)=>entries.map(([k,v])=>`<div class="hb" style="--c:${c}"><span>${esc(k)}</span><b>${v}</b><div class="tr"><i style="width:${total?Math.round(v/total*100):0}%"></i></div></div>`).join('')||'<p class="empty">—</p>';
+const telA=t=>t?`<a href="tel:${esc(String(t).replace(/[^\d+]/g,''))}">${esc(t)}</a>`:'';
+const relTime=dt=>{if(!dt)return '';const m=Math.round((Date.now()-dt.getTime())/60000);if(m<1)return 'à l’instant';if(m<60)return `il y a ${m} min`;const h=Math.round(m/60);if(h<24)return `il y a ${h} h`;return `le ${dt.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})}`};
+function renderIns(){
+  const D=insData(),box=$('#ibody');
+  if(!D){$('#ci').textContent='';$('#isync').textContent='';box.innerHTML=`<div class="box"><h3>Pas encore reliée au tableau des inscriptions</h3><p class="note" style="margin:0">Les inscriptions apparaîtront ici dès que le script du Google Sheets « Inscriptions – Backyard des copains » aura été installé (voir le guide, étape H).</p></div>`;return}
+  const L=D.list,cap=Number(S.cfg?.capacite)||Number(D.suivi['places au total'])||50,n=L.length,rest=Math.max(0,cap-n);
+  $('#ci').textContent=n;
+  const maj=D.maj?new Date(D.maj):null;
+  $('#isync').textContent=maj&&!isNaN(maj)?`Mis à jour depuis le Google Sheets ${relTime(maj)}, à ${maj.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}.`:'';
+  const fst=D.suivi['formulaire']||'',open=!/ferm/i.test(fst),lien=D.suivi['lien a envoyer']||'';
+  const last=L.length?L[L.length-1]:null;
+  const shirts=countBy(L,x=>x.taille,['XS','S','M','L','XL','XXL','3XL']);
+  const objs=countBy(L,x=>x.obj).sort((p,q)=>{const k=t=>/bout/i.test(t)?1e3:(parseInt((String(t).match(/\d+/)||[999])[0],10)+(/plus/i.test(t)?.5:0));return k(p[0])-k(q[0])}),pay=countBy(L,x=>/virement/i.test(x.frais)?'Virement':/esp[eè]ce/i.test(x.frais)?'Espèces':(x.frais||'Non précisé'));
+  const regs=L.filter(x=>x.reg&&!/^rien de particulier$/i.test(x.reg.trim()));
+  const q=IF.q,shown=L.filter(x=>!q||norm(x.nom+' '+x.mail+' '+x.tel+' '+x.un).includes(q));
+  box.innerHTML=`<div class="kpis">
+    <div class="kpi"><div class="big">${n}<small> / ${cap}</small></div><div class="lbl">coureurs inscrits</div><div class="gauge"><i style="width:${Math.min(100,Math.round(n/cap*100))}%"></i></div></div>
+    <div class="kpi"><div class="big">${rest}</div><div class="lbl">place${rest>1?'s':''} restante${rest>1?'s':''}</div></div>
+    <div class="kpi"><div class="formst ${open?'':'off'}"><i></i>${open?'Formulaire ouvert':'Formulaire fermé'}</div><div class="lbl">${last?`Dernière inscription : ${esc(last.nom)}, ${esc(relTime(last.dt))}`:'Aucune inscription'}</div>${/^https:\/\//.test(lien)?`<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" href="${esc(lien)}" target="_blank" rel="noopener">Voir le formulaire</a><button type="button" class="btn ghost" data-act="copy-form">Copier le lien</button></div>`:''}</div>
+  </div>
+  <div class="g4">
+    <div class="box"><h3>Tailles de t-shirt</h3>${hbars(shirts,n,'var(--or)')}</div>
+    <div class="box"><h3>Objectifs</h3>${hbars(objs,n,'var(--ok)')}</div>
+    <div class="box"><h3>Participation aux frais</h3>${hbars(pay,n,'#2b6cb0')}</div>
+    <div class="box"><h3>Régimes particuliers</h3>${regs.length?`<ul class="regl">${regs.map(x=>`<li><b>${esc(x.nom)}</b><br><span>${esc(x.reg.replace(/^rien de particulier,\s*/i,''))}</span></li>`).join('')}</ul>`:'<p class="empty">Aucun pour l’instant.</p>'}</div>
+  </div>
+  <div class="box"><h3>Liste des coureurs (${shown.length})</h3>
+  <table class="stack ins"><thead><tr><th>N°</th><th>Nom</th><th>Téléphone</th><th>Objectif</th><th>T-shirt</th><th>Frais</th><th>Contact d’urgence</th><th>Inscrit le</th></tr></thead><tbody>${shown.length?shown.map(x=>`<tr><td class="num">${x.n}</td><td><b>${esc(x.nom)}</b>${x.mail?`<br><a href="mailto:${esc(x.mail)}" style="font-weight:400">${esc(x.mail)}</a>`:''}</td><td>${telA(x.tel)}</td><td>${esc(x.obj)}</td><td>${esc(x.taille)}</td><td>${esc(/virement/i.test(x.frais)?'Virement':/esp[eè]ce/i.test(x.frais)?'Espèces':x.frais)}</td><td>${esc(x.un)}${x.ut?`<br>${telA(x.ut)}`:''}</td><td>${x.dt?esc(x.dt.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})):''}</td></tr>`).join(''):`<tr><td colspan="8" class="empty">Aucun coureur ne correspond.</td></tr>`}</tbody></table></div>`;
+}
+function render(){renderHead();renderBord();renderTasks();renderDossiers();renderRes();renderIns();renderTeam()}
 function showView(){
-  const h=location.hash.slice(1);view=['bord','taches','dossiers','ressources','equipe','reglages'].includes(h)?h:'bord';
+  const h=location.hash.slice(1);view=['bord','taches','dossiers','ressources','inscriptions','equipe','reglages'].includes(h)?h:'bord';
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+view));
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
 }
@@ -629,6 +700,8 @@ document.addEventListener('click',e=>{
   else if(a==='edit-mem')openMem(id);
   else if(a==='invite'){const l=JSON.parse($('#pending').dataset.list||'[]');const p=l[Number(b.dataset.i)];if(p)openMem(null,{nom:p.nom,role:p.role,tel:p.tel})}
   else if(a==='close')closeModal();
+  else if(a==='copy-mails'){const D=insData();const m=(D?.list||[]).map(x=>x.mail).filter(x=>/@/.test(x));if(!m.length){toast('Aucune adresse e-mail.');return}navigator.clipboard.writeText(m.join(', ')).then(()=>toast(`${m.length} adresses copiées`),()=>toast('Copie impossible sur ce navigateur.'))}
+  else if(a==='copy-form'){const l=insData()?.suivi['lien a envoyer']||'';navigator.clipboard.writeText(l).then(()=>toast('Lien du formulaire copié'),()=>toast('Copie impossible sur ce navigateur.'))}
   else if(a==='photo-del'){if(M){M.photo='';M.photoChanged=true;const x=S.mem.find(m=>m.id===M.id)||{};$('#m-av').innerHTML=avatar({...x,nom:$('#mbody [name=nom]').value,photo:''});b.hidden=true}}
   else if(a==='del')del(b);
   else if(a==='kind'){RF.k=b.dataset.k;renderRes()}
@@ -645,6 +718,7 @@ document.addEventListener('click',e=>{
 $('#evf').addEventListener('submit',e=>{e.preventDefault();const data={date:pd($('#e-date').value)||'2027-04-24',lieu:$('#e-lieu').value.trim().slice(0,80)||'Saint-Maxire',capacite:Math.max(1,Math.round(Number($('#e-cap').value)||30))};w(()=>setDoc(R('config/event'),data,{merge:true}));toast('Événement enregistré')});
 $('#seedfile').addEventListener('change',e=>{const f=e.target.files[0];if(f)importSeed(f);e.target.value=''});
 let qt;$('#tq').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{F.q=e.target.value.trim().toLowerCase();renderTasks()},150)});
+$('#iq').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{IF.q=norm(e.target.value.trim());renderIns()},150)});
 $('#rq').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{RF.q=e.target.value.trim().toLowerCase();renderRes()},150)});
 $('#tf-d').addEventListener('change',e=>{F.d=e.target.value;renderTasks()});
 $('#tf-w').addEventListener('change',e=>{F.w=e.target.value;renderTasks()});
@@ -693,6 +767,7 @@ function start(){
   sub(collection(fs,'resources'),s=>{S.res=rows(s).filter(r=>r.title)});
   sub(R('config/event'),s=>{S.cfg=s.exists()?s.data():null});
   sub(collection(fs,'members'),s=>{S.mem=rows(s)});
+  subs.push(onSnapshot(R('inscriptions/etat'),s=>{S.ins=s.exists()?s.data():null;if(S.loaded){renderIns();renderBord()}},()=>{}));
 }
 
 showView();render();

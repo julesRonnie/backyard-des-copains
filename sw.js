@@ -1,6 +1,6 @@
 // Service worker : permet d'installer l'appli et de l'ouvrir sans réseau.
 // Les données, elles, sont mises en cache par Firestore.
-const CACHE = 'backyard-v3';
+const CACHE = 'backyard-v4';
 const SHELL = ['./', './index.html', './firebase-config.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 const CDN = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
