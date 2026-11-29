@@ -139,7 +139,7 @@ td.n{text-align:right;white-space:nowrap}
 .kpi .big small{font-size:24px;color:var(--mute);font-weight:600}
 .kpi .lbl{font-size:14px;color:var(--mute);margin-top:4px}
 .gauge{height:14px;background:var(--soft);border-radius:99px;overflow:hidden;margin-top:12px}
-.gauge i{display:block;height:100%;background:var(--or);border-radius:99px;transition:width .6s}
+.gauge i{display:block;height:100%;background:var(--or);border-radius:99px;transition:width .6s}.pct{margin-top:8px;font-size:15px;color:var(--mute)}.pct b{font:700 24px "Barlow Condensed",sans-serif;color:var(--ink);margin-right:2px}.pct span{color:var(--ok);font-weight:600}
 .formst{display:inline-flex;align-items:center;gap:8px;font-weight:600}.formst i{width:10px;height:10px;border-radius:50%;background:var(--ok)}.formst.off i{background:var(--late)}
 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
 .hb{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:2px 10px;align-items:center;margin:8px 0;font-size:15px}
@@ -421,7 +421,7 @@ function renderBord(){
     `<a class="alert ${late?'r':''}" href="#taches" data-jump="late"><b>${late}</b>tâche${late>1?'s':''} en retard</a>`,
     `<a class="alert ${rel?'y':''}" href="#taches" data-jump="relance"><b>${rel}</b>à relancer (échéance sous 7 jours)</a>`,
     `<a class="alert" href="#taches" data-jump="none"><b>${none}</b>sans responsable</a>`,
-    `<a class="alert ${bl?'r':''}" href="#dossiers"><b>${bl}</b>dossier${bl>1?'s':''} bloqué${bl>1?'s':''}</a>`,...(S.ins&&Array.isArray(S.ins.coureurs)?[`<a class="alert" href="#inscriptions"><b>${(insData()?.list.length)||0}</b>coureurs inscrits sur ${Number(S.cfg?.capacite)||50}</a>`]:[])].join('');
+    `<a class="alert ${bl?'r':''}" href="#dossiers"><b>${bl}</b>dossier${bl>1?'s':''} bloqué${bl>1?'s':''}</a>`,...(S.ins&&Array.isArray(S.ins.coureurs)?[`<a class="alert" href="#inscriptions"><b>${(insData()?.list.length)||0}</b>coureurs inscrits sur ${Number(S.cfg?.capacite)||50} (${Math.round(((insData()?.list.length)||0)/(Number(S.cfg?.capacite)||50)*100)} %)</a>`]:[])].join('');
   const up=open.filter(t=>pd(t.due)).sort(byDue).slice(0,8);
   $('#upcoming').innerHTML=up.length?up.map(t=>upRow(t,m)).join(''):`<li class="empty" style="display:block">Aucune tâche datée en attente.</li>`;
   $('#dprog').innerHTML=S.dos.length?S.dos.map(d=>progRow(d,T)).join(''):`<p class="empty">Pas encore de dossier.</p>`;
@@ -511,7 +511,7 @@ const relTime=dt=>{if(!dt)return '';const m=Math.round((Date.now()-dt.getTime())
 function renderIns(){
   const D=insData(),box=$('#ibody');
   if(!D){$('#ci').textContent='';$('#isync').textContent='';box.innerHTML=`<div class="box"><h3>Pas encore reliée au tableau des inscriptions</h3><p class="note" style="margin:0">Les inscriptions apparaîtront ici dès que le script du Google Sheets « Inscriptions – Backyard des copains » aura été installé (voir le guide, étape H).</p></div>`;return}
-  const L=D.list,cap=Number(S.cfg?.capacite)||Number(D.suivi['places au total'])||50,n=L.length,rest=Math.max(0,cap-n);
+  const L=D.list,cap=Number(S.cfg?.capacite)||Number(D.suivi['places au total'])||50,n=L.length,rest=Math.max(0,cap-n),pct=Math.round(n/cap*100);
   $('#ci').textContent=n;
   const maj=D.maj?new Date(D.maj):null;
   $('#isync').textContent=maj&&!isNaN(maj)?`Mis à jour depuis le Google Sheets ${relTime(maj)}, à ${maj.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}.`:'';
@@ -522,7 +522,7 @@ function renderIns(){
   const regs=L.filter(x=>x.reg&&!/^rien de particulier$/i.test(x.reg.trim()));
   const q=IF.q,shown=L.filter(x=>!q||norm(x.nom+' '+x.mail+' '+x.tel+' '+x.un).includes(q));
   box.innerHTML=`<div class="kpis">
-    <div class="kpi"><div class="big">${n}<small> / ${cap}</small></div><div class="lbl">coureurs inscrits</div><div class="gauge"><i style="width:${Math.min(100,Math.round(n/cap*100))}%"></i></div></div>
+    <div class="kpi"><div class="big">${n}<small> / ${cap}</small></div><div class="lbl">coureurs inscrits</div><div class="gauge"><i style="width:${Math.min(100,pct)}%"></i></div><div class="pct"><b>${pct} %</b> de l'épreuve remplie${n>=cap?' · <span>Complet</span>':''}</div></div>
     <div class="kpi"><div class="big">${rest}</div><div class="lbl">place${rest>1?'s':''} restante${rest>1?'s':''}</div></div>
     <div class="kpi"><div class="formst ${open?'':'off'}"><i></i>${open?'Formulaire ouvert':'Formulaire fermé'}</div><div class="lbl">${last?`Dernière inscription : ${esc(last.nom)}, ${esc(relTime(last.dt))}`:'Aucune inscription'}</div>${/^https:\/\//.test(lien)?`<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><a class="btn ghost" href="${esc(lien)}" target="_blank" rel="noopener">Voir le formulaire</a><button type="button" class="btn ghost" data-act="copy-form">Copier le lien</button></div>`:''}</div>
   </div>
