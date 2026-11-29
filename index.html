@@ -159,7 +159,7 @@ td.n{text-align:right;white-space:nowrap}
 .nick{color:var(--or);font-weight:600;font-size:16px}
 .dom{display:inline-block;margin-top:6px;font-size:14px;background:var(--soft);border-radius:99px;padding:3px 12px}
 .tcard .tl{font-size:14px;margin-top:4px}.tcard .tl a{color:var(--ok);font-weight:600;text-decoration:none}
-.tcard .btn{margin-top:10px;min-height:40px}
+.tcard .btn{margin-top:10px;min-height:40px}.eng{display:flex;flex-direction:column;gap:6px;width:100%;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.eng .none{font-size:13px;color:var(--mute)}.echip{display:flex;align-items:flex-start;gap:8px;text-align:left;text-decoration:none;color:inherit;background:var(--soft);border-radius:10px;padding:7px 10px;min-height:40px}.echip:hover{background:color-mix(in srgb,var(--c) 14%,var(--soft))}.echip i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none;margin-top:5px}.echip span{display:flex;flex-direction:column;min-width:0}.echip b{font-weight:600;font-size:14px;line-height:1.25;overflow-wrap:anywhere}.echip small{font-size:12px;color:var(--mute)}
 .phed{grid-column:1/-1;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .phed .av{width:96px;height:96px;font-size:34px;margin:0}
 .phed .btns{display:flex;gap:8px;flex-wrap:wrap}
@@ -432,7 +432,7 @@ function renderTasks(){
   const m=dmap();
   fillSel($('#tf-d'),`<option value="">Tous les dossiers</option>`+opts(S.dos.map(d=>[d.id,d.name]),F.d),F.d);
   fillSel($('#tf-w'),`<option value="">Tout le monde</option><option value="_none">À attribuer</option><option value="_late">En retard</option><option value="_rel">À relancer</option>`+opts(names().map(n=>[n,n]),F.w),F.w);
-  const L=S.tasks.filter(t=>(!F.d||t.dossier===F.d)&&(!F.w||(F.w==='_none'?!t.owner:F.w==='_late'?isLate(t):F.w==='_rel'?toRelaunch(t):t.owner===F.w))&&(!F.q||(String(t.title||'')+' '+String(t.notes||'')+' '+String(t.owner||'')).toLowerCase().includes(F.q)));
+  const L=S.tasks.filter(t=>(!F.d||t.dossier===F.d)&&(!F.w||(F.w==='_none'?!t.owner:F.w==='_late'?isLate(t):F.w==='_rel'?toRelaunch(t):(t.owner===F.w||hasWho(t.owner,F.w))))&&(!F.q||(String(t.title||'')+' '+String(t.notes||'')+' '+String(t.owner||'')).toLowerCase().includes(F.q)));
   $('#board').innerHTML=STAT.map(([k,l],i)=>{
     const c=L.filter(t=>(STAT.some(s=>s[0]===t.status)?t.status:'a_faire')===k).sort(byDue);
     return `<div class="col"><header><i style="background:${SCOL[k]}"></i>${l}<span>${c.length}</span></header>${c.length?c.map(t=>{const d=pd(t.due);return `<article class="card">${dTag(t.dossier,m)}<button class="tt" data-act="edit-task" data-id="${esc(t.id)}">${esc(t.title)}</button><div class="meta"><span>${t.owner?esc(t.owner):'À attribuer'}</span>${d?`<span class="dt ${isLate(t)?'late':''}" style="font:inherit">${esc(fmt(d))}</span>`:''}${badge(t)}</div><div class="mv w">${i>0?`<button type="button" data-act="mv" data-d="-1" data-id="${esc(t.id)}" aria-label="Reculer vers ${STAT[i-1][1]}">←</button>`:''}${i<2?`<button type="button" data-act="mv" data-d="1" data-id="${esc(t.id)}" aria-label="Avancer vers ${STAT[i+1][1]}">→</button>`:''}</div></article>`}).join(''):'<p class="empty">Rien ici.</p>'}<button class="btn ghost w" style="width:100%" data-act="new-task" data-s="${k}">+ Ajouter</button></div>`;
@@ -464,7 +464,7 @@ function renderRes(){
   $('#rgrid').innerHTML=L.length?L.map(r=>resCard(r,m)).join(''):`<p class="empty">Aucune ressource ne correspond.</p>`;
 }
 const PHOTO_OK=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
-const fullName=x=>[x.nom,x.nomFamille].filter(Boolean).map(String).join(' ')||'—';
+const fullName=x=>[x.nom,x.nomFamille].filter(Boolean).map(String).join(' ')||'—';const whoList=v=>String(v||'').split(/\s*(?:\/|,|&|\bet\b)\s*/i).map(t=>norm(t.trim())).filter(Boolean);const hasWho=(field,who)=>{const w=norm(String(who||'').trim());return !!w&&whoList(field).includes(w)};const isPers=(field,x)=>hasWho(field,x.nom)||(!!x.nomFamille&&hasWho(field,fullName(x)));function engList(x){if(!x||!x.nom)return '';const L=S.dos.map(d=>{const ts=S.tasks.filter(t=>t.dossier===d.id&&isPers(t.owner,x));return{d,ref:isPers(d.resp,x),open:ts.filter(t=>t.status!=='fait').length,all:ts.length}}).filter(e=>e.ref||e.all).sort((a,b)=>(b.ref-a.ref)||(b.open-a.open)||String(a.d.name).localeCompare(String(b.d.name),'fr'));if(!L.length)return `<div class="eng"><span class="none">Engagé·e sur aucun dossier</span></div>`;return `<div class="eng" aria-label="Dossiers">${L.map(e=>{const info=[e.ref?'référent':'',e.open?`${e.open} tâche${e.open>1?'s':''} à faire`:e.all?'tâches faites':''].filter(Boolean).join(' · ');return `<a class="echip" href="#taches" data-jump="d:${esc(e.d.id)}" data-who="${esc(x.nom)}" style="--c:${col(e.d.color)}"><i></i><span><b>${esc(e.d.name)}</b><small>${esc(info)}</small></span></a>`}).join('')}</div>`;}
 const avatar=(x,cls='av')=>PHOTO_OK.test(String(x.photo||''))?`<img class="${cls}" src="${esc(x.photo)}" alt="Photo de ${esc(x.nom||'')}">`:`<div class="${cls}" aria-hidden="true">${esc(((String(x.nom||'?')[0]||'')+(String(x.nomFamille||'')[0]||'')).toUpperCase())}</div>`;
 const canEditMem=x=>!!S.me&&(S.me.admin||x.id===S.me.email);
 const hasAccess=x=>String(x.id||'').includes('@');
@@ -474,8 +474,8 @@ function renderGallery(){
   const mem=[...S.mem].sort((a,b)=>String(a.nom||a.id).localeCompare(String(b.nom||b.id),'fr'));
   const pend=pendList();
   $('#cm').textContent=mem.length||'';
-  $('#tgrid').innerHTML=(mem.map(x=>`<article class="tcard">${avatar(x)}<h3>${esc(fullName(x))}</h3>${x.surnom?`<span class="nick">« ${esc(x.surnom)} »</span>`:''}${x.role?`<span class="dom">${esc(x.role)}</span>`:''}${x.tel?`<span class="tl">${telLink(x.tel)}</span>`:''}${canEditMem(x)?`<button type="button" class="btn ghost" data-act="edit-mem" data-id="${esc(x.id)}">${x.id===S.me?.email?'Modifier ma fiche':'Modifier'}</button>`:''}</article>`).join('')
-    +(S.me?.admin?pend.map((p,i)=>`<article class="tcard pend">${avatar(p)}<h3>${esc(p.nom)}</h3>${p.role?`<span class="dom">${esc(p.role)}</span>`:''}<button type="button" class="btn ghost" data-act="invite" data-i="${i}">Créer sa fiche</button></article>`).join(''):''))
+  $('#tgrid').innerHTML=(mem.map(x=>`<article class="tcard">${avatar(x)}<h3>${esc(fullName(x))}</h3>${x.surnom?`<span class="nick">« ${esc(x.surnom)} »</span>`:''}${x.role?`<span class="dom">${esc(x.role)}</span>`:''}${x.tel?`<span class="tl">${telLink(x.tel)}</span>`:''}${engList(x)}${canEditMem(x)?`<button type="button" class="btn ghost" data-act="edit-mem" data-id="${esc(x.id)}">${x.id===S.me?.email?'Modifier ma fiche':'Modifier'}</button>`:''}</article>`).join('')
+    +(S.me?.admin?pend.map((p,i)=>`<article class="tcard pend">${avatar(p)}<h3>${esc(p.nom)}</h3>${p.role?`<span class="dom">${esc(p.role)}</span>`:''}${engList(p)}<button type="button" class="btn ghost" data-act="invite" data-i="${i}">Créer sa fiche</button></article>`).join(''):''))
     ||'<p class="empty">Aucun membre pour l’instant.</p>';
 }
 function renderTeam(){
@@ -484,7 +484,7 @@ function renderTeam(){
   const c=S.cfg||{},ev=$('#evf');
   if(!ev.contains(document.activeElement)){$('#e-date').value=pd(c.date)||'2027-04-24';$('#e-lieu').value=String(c.lieu||'Saint-Maxire');$('#e-cap').value=Number(c.capacite)||''}
   const mem=[...S.mem].sort((a,b)=>String(a.nom||a.id).localeCompare(String(b.nom||b.id),'fr'));
-  $('#mem').innerHTML=mem.length?mem.map(x=>{const open=x.nom?S.tasks.filter(t=>t.status!=='fait'&&String(t.owner||'').split(/\s*\/\s*/).includes(x.nom)).length:'';
+  $('#mem').innerHTML=mem.length?mem.map(x=>{const open=x.nom?S.tasks.filter(t=>t.status!=='fait'&&isPers(t.owner,x)).length:'';
     return `<tr><td><b>${esc(fullName(x))}</b>${x.surnom?` « ${esc(x.surnom)} »`:''}${x.admin?' <span class="hi">admin</span>':''}</td><td>${esc(x.role||'')}</td><td>${telLink(x.tel)}</td><td style="overflow-wrap:anywhere">${hasAccess(x)?esc(x.id):'<span class="note">pas d’accès</span>'}</td><td class="n">${open}</td><td class="n">${canEditMem(x)?`<button type="button" class="btn ghost" data-act="edit-mem" data-id="${esc(x.id)}">Modifier</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="6" class="empty">Personne pour l’instant.</td></tr>`;
   const pend=pendList();
   $('#pending').innerHTML=pend.length&&me?.admin?`<p class="note" style="margin:16px 0 0">Personnes de l’équipe sans accès (il manque leur adresse e-mail) :</p><div class="pend">${pend.map((p,i)=>`<button type="button" class="btn ghost" data-act="invite" data-i="${i}">+ ${esc(p.nom)}</button>`).join('')}</div>`:'';
@@ -688,7 +688,7 @@ $('#ov').addEventListener('click',e=>{if(e.target.id==='ov')closeModal()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&M)closeModal()});
 document.addEventListener('click',e=>{
   const j=e.target.closest('[data-jump]');
-  if(j){const v=j.dataset.jump;F.q='';$('#tq').value='';if(v==='late'){F.w='_late';F.d=''}else if(v==='relance'){F.w='_rel';F.d=''}else if(v==='none'){F.w='_none';F.d=''}else if(v.startsWith('d:')){F.d=v.slice(2);F.w=''}renderTasks()}
+  if(j){const v=j.dataset.jump;F.q='';$('#tq').value='';if(v==='late'){F.w='_late';F.d=''}else if(v==='relance'){F.w='_rel';F.d=''}else if(v==='none'){F.w='_none';F.d=''}else if(v.startsWith('d:')){F.d=v.slice(2);F.w=j.dataset.who||''}renderTasks()}
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
   if(a==='new-task')openTask(null,{s:b.dataset.s,d:b.dataset.dos});
   else if(a==='edit-task')openTask(id);
