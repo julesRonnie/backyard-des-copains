@@ -381,7 +381,7 @@ const isLate=t=>t.status!=='fait'&&pd(t.due)&&t.due<TODAY;
 const toRelaunch=t=>t.status!=='fait'&&pd(t.due)&&t.due>=TODAY&&relance(t.due)<=TODAY;
 const badge=t=>t.legal?'<span class="lg">Obligation légale</span>':(t.prio==='haute'?'<span class="hi">Prioritaire</span>':'');
 const byDue=(a,b)=>(pd(a.due)||'9999').localeCompare(pd(b.due)||'9999')||((b.prio==='haute')-(a.prio==='haute'));
-function names(){const s=new Set();S.mem.forEach(m=>m.nom&&s.add(String(m.nom)));(Array.isArray(S.cfg?.membres)?S.cfg.membres:[]).forEach(m=>m&&m.nom&&s.add(String(m.nom)));S.tasks.forEach(t=>t.owner&&s.add(String(t.owner)));return[...s].sort((a,b)=>a.localeCompare(b,'fr'))}
+function names(){const s=new Set();S.mem.forEach(m=>m.nom&&s.add(String(m.nom)));(Array.isArray(S.cfg?.membres)?S.cfg.membres:[]).forEach(m=>m&&m.nom&&s.add(String(m.nom)));S.tasks.forEach(t=>t.owner&&s.add(String(t.owner)));const seen=new Set();return[...s].filter(n=>{const k=norm(n);if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>a.localeCompare(b,'fr'))}
 const opts=(list,sel)=>list.map(([v,l])=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(l)}</option>`).join('');
 function fillSel(el,html,val){if(document.activeElement===el)return;el.innerHTML=html;el.value=val;if(el.value!==val)el.value=''}
 
@@ -428,7 +428,7 @@ function renderBord(){
   const lr=[...S.res].sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0)).slice(0,3);
   $('#lastres').innerHTML=lr.length?lr.map(r=>resCard(r,m)).join(''):`<p class="empty">Aucune ressource pour l’instant.</p>`;
 }
-const myMem=()=>S.mem.find(m=>m.id===S.me?.email)||null;const myName=()=>{const x=myMem();return x?String(x.nom||fullName(x)||'').trim():''};const isMine=t=>{const x=myMem();return !!(x&&t.owner&&isPers(t.owner,x))};function takeTask(id){const t=S.tasks.find(x=>x.id===id),n=myName();if(!t)return;if(!n){toast('Ta fiche n’est pas dans L’équipe : demande à un administrateur de t’ajouter.');return}if(t.owner&&!isMine(t)){toast('Cette tâche a déjà un responsable : '+t.owner);return}w(()=>updateDoc(R('tasks/'+id),{owner:n,updatedAt:Date.now(),updatedBy:S.me?.email||''}));toast('C’est noté : cette tâche est pour toi, '+n+' !')}function setTw(v){F.w=v;try{localStorage.setItem('byc-tw',v==='_me'?'_me':'')}catch(e){}}function renderTasks(){
+const myMem=()=>S.mem.find(m=>m.id===S.me?.email)||null;const myName=()=>{const x=myMem();const v=x?String(x.nom||fullName(x)||'').trim():'';return v?v.charAt(0).toUpperCase()+v.slice(1):''};const isMine=t=>{const x=myMem();return !!(x&&t.owner&&isPers(t.owner,x))};function takeTask(id){const t=S.tasks.find(x=>x.id===id),n=myName();if(!t)return;if(!n){toast('Ta fiche n’est pas dans L’équipe : demande à un administrateur de t’ajouter.');return}if(t.owner&&!isMine(t)){toast('Cette tâche a déjà un responsable : '+t.owner);return}w(()=>updateDoc(R('tasks/'+id),{owner:n,updatedAt:Date.now(),updatedBy:S.me?.email||''}));toast('C’est noté : cette tâche est pour toi, '+n+' !')}function setTw(v){F.w=v;try{localStorage.setItem('byc-tw',v==='_me'?'_me':'')}catch(e){}}function renderTasks(){
   const m=dmap();
   fillSel($('#tf-d'),`<option value="">Tous les dossiers</option>`+opts(S.dos.map(d=>[d.id,d.name]),F.d),F.d);
   fillSel($('#tf-w'),`<option value="">Tout le monde</option><option value="_me">Mes tâches</option><option value="_none">À attribuer</option><option value="_late">En retard</option><option value="_rel">À relancer</option>`+opts(names().map(n=>[n,n]),F.w),F.w);
