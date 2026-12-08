@@ -282,7 +282,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
     <label class="btn"><input type="file" id="seedfile" accept="application/json,.json" hidden>Choisir le fichier…</label>
   </div>
   <a class="drvl" href="https://drive.google.com/drive/folders/1bAKZOhL_R559rxCRvyerU46XAvARVihl" target="_blank" rel="noopener"><span class="drvi">📁</span><span class="drvt"><b>Drive du Backyard</b><small>Tous les dossiers et documents partagés</small></span><span class="drva">Ouvrir ›</span></a>
-  <div id="pourtoi"></div><div id="propbox"></div><div class="alerts" id="alerts"></div><div id="loops"></div><div id="money"></div><div id="runbox"></div>
+  <div id="pourtoi"></div><div id="propbox"></div><div class="alerts" id="alerts"></div><div id="loops"></div><div id="runbox"></div>
   <div class="g2">
     <div class="box"><h3>Prochaines échéances</h3><ul class="up" id="upcoming"></ul></div>
     <div class="box"><h3>Jalons jusqu’au jour J</h3><div id="dprog"></div></div>
@@ -472,7 +472,7 @@ function renderBord(){renderFeed();renderPourToi();renderLoops();bdgCheck();
   const m=dmap(),T=S.tasks,open=T.filter(t=>t.status!=='fait');
   $('#seedbox').hidden=!(S.loaded&&S.me?.admin&&!T.length&&!S.dos.length);
   const late=open.filter(isLate).length,none=open.filter(t=>!t.owner).length,bl=S.dos.filter(d=>d.status==='bloque').length,rel=open.filter(toRelaunch).length;
-  $('#money').innerHTML=moneyBox();$('#runbox').innerHTML=runBox();const mineO=open.filter(isMine),mineL=mineO.filter(isLate).length;$('#alerts').innerHTML=[...(myMem()?[`<a class="alert ${mineL?'r':''}" href="#taches" data-jump="me"><b>${mineO.length}</b>tâche${mineO.length>1?'s':''} pour moi${mineL?` (${mineL} en retard)`:''}</a>`]:[]),
+  $('#runbox').innerHTML=runBox();const mineO=open.filter(isMine),mineL=mineO.filter(isLate).length;$('#alerts').innerHTML=[...(myMem()?[`<a class="alert ${mineL?'r':''}" href="#taches" data-jump="me"><b>${mineO.length}</b>tâche${mineO.length>1?'s':''} pour moi${mineL?` (${mineL} en retard)`:''}</a>`]:[]),
     `<a class="alert ${late?'r':''}" href="#taches" data-jump="late"><b>${late}</b>tâche${late>1?'s':''} en retard</a>`,
     `<a class="alert ${rel?'y':''}" href="#taches" data-jump="relance"><b>${rel}</b>à relancer (échéance sous 7 jours)</a>`,
     `<a class="alert" href="#taches" data-jump="none"><b>${none}</b>sans responsable</a>`,
